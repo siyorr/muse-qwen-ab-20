@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>사내 답변 비교</title>
+  <link rel="stylesheet" href="./review.css">
+  <script src="./config.js" defer></script>
+  <script src="./sheets-transport.js" defer></script>
+  <script src="./review-math.js" defer></script>
+  <script src="./review.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <h1>사내 답변 비교</h1>
+      <div class="progress-group" hidden id="progress-group">
+        <span id="counter"></span>
+        <progress id="progress" value="0" max="1" aria-label="평가 진행률"></progress>
+      </div>
+    </div>
+  </header>
+  <main class="workspace">
+    <p id="loading" role="status">문항을 불러오는 중입니다.</p>
+    <p id="preview-note" class="message" hidden>미리보기 · 이 창에서 선택한 답변은 제출되지 않습니다.</p>
+    <div id="error" class="message" role="alert" hidden></div>
+    <section id="review" hidden aria-label="답변 비교">
+      <div class="question">
+        <p class="question-label">질문</p>
+        <h2 id="question" tabindex="-1"></h2>
+      </div>
+      <details id="reference" class="reference" open hidden>
+        <summary>참고 근거</summary>
+        <div id="reference-text" class="prose"></div>
+      </details>
+      <div class="comparison">
+        <article class="answer" aria-labelledby="label-a">
+          <h3 id="label-a"><span class="letter">A</span>답변 A</h3>
+          <div class="prose" id="answer-a"></div>
+        </article>
+        <article class="answer" aria-labelledby="label-b">
+          <h3 id="label-b"><span class="letter">B</span>답변 B</h3>
+          <div class="prose" id="answer-b"></div>
+        </article>
+      </div>
+      <div class="vote-dock">
+        <p>더 정확하고 이해하기 쉬운 답변을 선택해 주세요.</p>
+        <div class="votes">
+          <button type="button" data-vote="A">A 선택</button>
+          <button type="button" data-vote="B">B 선택</button>
+        </div>
+      </div>
+    </section>
+    <section id="done" class="done" hidden>
+      <h2 id="done-title" tabindex="-1">평가를 완료했습니다</h2>
+      <p id="done-count"></p>
+    </section>
+  </main>
+</body>
+</html>
+
