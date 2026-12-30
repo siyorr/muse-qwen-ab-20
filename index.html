@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>사내 답변 비교</title>
-  <link rel="stylesheet" href="./review.css">
+  <link rel="stylesheet" href="./review.css?v=3">
   <script src="./config.js" defer></script>
-  <script src="./sheets-transport.js?v=2" defer></script>
+  <script src="./sheets-transport.js?v=3" defer></script>
   <script src="./review-math.js" defer></script>
-  <script src="./review.js?v=2" defer></script>
+  <script src="./review.js?v=3" defer></script>
 </head>
 <body>
   <header class="header">
@@ -36,11 +36,11 @@
       </details>
       <div class="comparison">
         <article class="answer" aria-labelledby="label-a">
-          <h3 id="label-a"><span class="letter">A</span>답변 A</h3>
+          <h3 id="label-a"><span class="letter">A</span>답변 A<small id="elapsed-a" class="answer-time" hidden></small></h3>
           <div class="prose" id="answer-a"></div>
         </article>
         <article class="answer" aria-labelledby="label-b">
-          <h3 id="label-b"><span class="letter">B</span>답변 B</h3>
+          <h3 id="label-b"><span class="letter">B</span>답변 B<small id="elapsed-b" class="answer-time" hidden></small></h3>
           <div class="prose" id="answer-b"></div>
         </article>
       </div>

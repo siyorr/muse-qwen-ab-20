@@ -22,11 +22,12 @@
       waitingForStorage: !preview && !storageReady};
     if (item) {
       const slot = Number.parseInt(reviewer[Math.floor(completed / 2)], 16) % 2;
-      const flip = completed % 2 !== slot;
-      const [first, second] = item.answers;
+      const a = Number(completed % 2 !== slot);
+      const b = 1 - a;
       state.question = {
         id: item.id, text: item.question, evidence: item.evidence,
-        A: flip ? second : first, B: flip ? first : second,
+        A: item.answers[a], B: item.answers[b],
+        elapsedA: item.elapsed_s?.[a], elapsedB: item.elapsed_s?.[b],
       };
     }
     return state;

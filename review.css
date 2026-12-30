@@ -204,3 +204,5 @@ button:focus-visible { outline: 3px solid #567f60; outline-offset: 3px; }
 .prose blockquote { margin: 0 0 11px; padding-left: 12px; border-left: 3px solid var(--line); }
 .prose math[display="block"] { overflow: auto hidden; }
 .math-box { border: 1px solid currentColor; padding-inline: 4px; }
+.answer-time { margin-inline-start: auto; white-space: nowrap; color: #4a5a4d;
+  font-size: .81rem; font-weight: 500; font-variant-numeric: tabular-nums; }

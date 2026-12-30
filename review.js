@@ -141,6 +141,13 @@ function showStorageState(waiting) {
   for (const button of buttons) button.disabled = waiting || submitting;
 }
 
+function showElapsed(id, seconds) {
+  const label = document.getElementById(id);
+  if (!label) return;
+  label.hidden = !Number.isFinite(seconds);
+  label.textContent = label.hidden ? "" : `응답 완료 ${seconds.toFixed(1)}초`;
+}
+
 function showState(state) {
   loading.hidden = true;
   showError("");
@@ -164,6 +171,8 @@ function showState(state) {
     }
     showAnswer(document.getElementById("answer-a"), state.question.A);
     showAnswer(document.getElementById("answer-b"), state.question.B);
+    showElapsed("elapsed-a", state.question.elapsedA);
+    showElapsed("elapsed-b", state.question.elapsedB);
     question.focus({preventScroll: true});
   } else {
     document.getElementById("done-count").textContent = state.preview
