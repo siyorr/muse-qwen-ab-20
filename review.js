@@ -6,6 +6,7 @@ const done = document.getElementById("done");
 const error = document.getElementById("error");
 const question = document.getElementById("question");
 const buttons = [...document.querySelectorAll("[data-vote]")];
+const connectNote = document.getElementById("connect-note");
 let currentQuestion = null;
 let submitting = false;
 
@@ -135,6 +136,11 @@ function showError(message) {
   error.hidden = !message;
 }
 
+function showStorageState(waiting) {
+  if (connectNote) connectNote.hidden = !waiting;
+  for (const button of buttons) button.disabled = waiting || submitting;
+}
+
 function showState(state) {
   loading.hidden = true;
   showError("");
@@ -148,6 +154,7 @@ function showState(state) {
   review.hidden = !state.question;
   done.hidden = Boolean(state.question);
   currentQuestion = state.question?.id ?? null;
+  showStorageState(Boolean(state.waitingForStorage));
   if (state.question) {
     question.textContent = state.question.text;
     const reference = document.getElementById("reference");
@@ -195,8 +202,15 @@ if (download) {
   });
 }
 
-transport.state().then(showState).catch((problem) => {
+transport.state().then(async (state) => {
+  showState(state);
+  if (!state.waitingForStorage) return;
+  const synced = await transport.synchronize();
+  if (state.completed === synced.completed) showStorageState(false);
+  else showState(synced);
+}).catch((problem) => {
   loading.hidden = true;
+  if (connectNote) connectNote.hidden = true;
   showError(problem.message);
 });
 

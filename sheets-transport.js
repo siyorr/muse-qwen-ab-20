@@ -5,6 +5,9 @@
   let reviewer;
   let completed = 0;
   let remote;
+  let resume;
+  let progressKey;
+  let storageReady = false;
   const preview = ["localhost", "127.0.0.1"].includes(location.hostname)
     && new URLSearchParams(location.search).has("preview");
 
@@ -15,7 +18,8 @@
 
   function screen() {
     const item = contest.questions[completed];
-    const state = {completed, total: contest.questions.length, preview};
+    const state = {completed, total: contest.questions.length, preview,
+      waitingForStorage: !preview && !storageReady};
     if (item) {
       const slot = Number.parseInt(reviewer[Math.floor(completed / 2)], 16) % 2;
       const flip = completed % 2 !== slot;
@@ -68,26 +72,35 @@
       document.body.append(bridge);
     });
 
-    return async function call(action, vote = null) {
+    async function call(action, vote = null) {
       await ready;
       const id = token();
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
           pending.delete(id);
-          reject(new Error("저장 결과를 확인하지 못했습니다. 같은 문항에서 다시 선택해 주세요."));
+          const message = action === "progress"
+            ? "이전 진행을 불러오지 못했습니다. 새로고침해 주세요."
+            : "저장 결과를 확인하지 못했습니다. 같은 문항에서 다시 선택해 주세요.";
+          reject(new Error(message));
         }, 45000);
         pending.set(id, {resolve, reject, timer});
         peer.postMessage({channel, id, action, campaign: contest.campaign, reviewer, vote}, origin);
       });
-    };
+    }
+    return {ready, call};
   }
 
-  function setProgress(value) {
-    if (!Number.isInteger(value?.completed) || value.completed < completed
+  function setProgress(value, minimum = completed) {
+    if (!Number.isInteger(value?.completed) || value.completed < minimum
         || value.completed > contest.questions.length) {
       throw new Error("저장된 진행률을 확인할 수 없습니다.");
     }
     completed = value.completed;
+    try {
+      localStorage.setItem(progressKey, String(completed));
+    } catch {
+      // The sheet has confirmed progress even if browser storage is full.
+    }
   }
 
   window.reviewTransport = {
@@ -100,20 +113,32 @@
         document.getElementById("preview-note").hidden = false;
         return screen();
       }
-      const base = window.abSettings?.sheetsUrl?.trim();
-      if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(base)) {
-        throw new Error("응답 저장소 주소를 설정한 후 페이지를 다시 열어 주세요.");
-      }
       try {
         const key = "llm-ab:sheets:" + contest.campaign;
         const saved = localStorage.getItem(key);
-        reviewer = /^[a-f0-9]{32}$/.test(saved) ? saved : token();
+        resume = /^[a-f0-9]{32}$/.test(saved);
+        reviewer = resume ? saved : token();
+        progressKey = key + ":progress:" + reviewer;
+        const cached = Number(localStorage.getItem(progressKey));
+        if (resume && Number.isInteger(cached) && cached >= 0 && cached <= contest.questions.length) {
+          completed = cached;
+        }
         localStorage.setItem(key, reviewer);
       } catch {
         throw new Error("진행률을 이어갈 수 있도록 브라우저의 사이트 저장을 허용해 주세요.");
       }
+      return screen();
+    },
+
+    async synchronize() {
+      const base = window.abSettings?.sheetsUrl?.trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(base)) {
+        throw new Error("응답 저장소 주소를 설정한 후 페이지를 다시 열어 주세요.");
+      }
       remote = connect(new URL(base));
-      setProgress(await remote("progress"));
+      await remote.ready;
+      if (resume) setProgress(await remote.call("progress"), 0);
+      storageReady = true;
       return screen();
     },
 
@@ -122,7 +147,7 @@
         throw new Error("현재 문항과 선택을 확인해 주세요.");
       }
       if (preview) completed += 1;
-      else setProgress(await remote("vote", {caseId, side}));
+      else setProgress(await remote.call("vote", {caseId, side}));
       return screen();
     },
   };
